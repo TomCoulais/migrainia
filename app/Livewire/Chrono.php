@@ -8,6 +8,7 @@ use App\Services\MigraineTimer;
 use App\Support\Duration;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -137,6 +138,13 @@ class Chrono extends Component
     {
         $this->finishedId = null;
         session()->flash('status', 'Migraine enregistrée dans le calendrier.');
+    }
+
+    /** Une migraine a changé sur un autre appareil (téléphone, autre onglet) : on réaffiche. */
+    #[On('migraines-changed')]
+    public function refreshFromOtherDevice(): void
+    {
+        // Rien à faire : les données sont relues au rendu.
     }
 
     public function render()

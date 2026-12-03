@@ -169,6 +169,59 @@ export class MigraineStore {
         await this.persist();
     }
 
+    /**
+     * Applique les changements faits sur un autre appareil (PC…).
+     * Une migraine modifiée sur le téléphone et pas encore envoyée garde la version du téléphone :
+     * elle sera envoyée juste après.
+     * @param {{migraines?: object[], deleted?: string[]}} changes
+     * @returns {Promise<number>} nombre de migraines ajoutées, modifiées ou retirées
+     */
+    async applyServerChanges({ migraines = [], deleted = [] }) {
+        const iso = (v) => (v ? new Date(v).toISOString() : null);
+        const isPending = (r) => !r.synced_at || r.updated_at > r.synced_at;
+        let changed = 0;
+
+        for (const m of migraines) {
+            const local = this.find(m.uuid);
+            if (local && isPending(local)) continue;
+            const version = iso(m.updated_at);
+            const fields = {
+                uuid: m.uuid,
+                started_at: iso(m.started_at),
+                ended_at: iso(m.ended_at),
+                intensity: m.intensity ?? null,
+                symptoms: m.symptoms ?? [],
+                side: m.side ?? null,
+                medication: m.medication ?? null,
+                notes: m.notes ?? null,
+                updated_at: version,
+                synced_at: version,
+                deleted: false,
+                sync_error: null,
+            };
+            if (local) {
+                const same = ['started_at', 'ended_at', 'intensity', 'side', 'medication', 'notes'].every((k) => local[k] === fields[k])
+                    && local.symptoms.join('|') === fields.symptoms.join('|');
+                Object.assign(local, fields);
+                if (!same) changed++;
+            } else {
+                this.records.push(fields);
+                changed++;
+            }
+        }
+
+        for (const uuid of deleted) {
+            const local = this.find(uuid);
+            if (!local || (isPending(local) && !local.deleted)) continue;
+            this.records = this.records.filter((r) => r !== local);
+            changed++;
+        }
+
+        this.prune();
+        await this.persist();
+        return changed;
+    }
+
     /** Oublie les migraines synchronisées depuis longtemps (elles restent sur le serveur). */
     prune() {
         const limit = new Date(this.clock().getTime() - SYNCED_RETENTION_DAYS * 86400000).toISOString();

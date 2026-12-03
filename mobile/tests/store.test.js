@@ -139,4 +139,30 @@ describe('MigraineStore', () => {
         expect(store.find(old.uuid)).toBeNull();
         expect(store.find(oldUnsynced.uuid)).not.toBeNull();
     });
+
+    describe('changes made on another device', () => {
+        const server = (o = {}) => ({ uuid: 'pc-1', started_at: '2026-12-03T08:00:00Z', ended_at: '2026-12-03T09:00:00Z', intensity: 4, symptoms: ['aura'], side: 'right', medication: null, notes: null, updated_at: '2026-12-03T09:00:05Z', ...o });
+
+        it('adds and updates migraines from the server without marking them pending', async () => {
+            expect(await store.applyServerChanges({ migraines: [server()] })).toBe(1);
+            expect(store.find('pc-1')).toMatchObject({ intensity: 4, side: 'right', started_at: '2026-12-03T08:00:00.000Z' });
+            expect(store.pending()).toHaveLength(0);
+
+            expect(await store.applyServerChanges({ migraines: [server()] })).toBe(0);
+            expect(await store.applyServerChanges({ migraines: [server({ intensity: 7, updated_at: '2026-12-03T09:10:00Z' })] })).toBe(1);
+            expect(store.find('pc-1').intensity).toBe(7);
+        });
+
+        it('keeps a local change that was not sent yet', async () => {
+            const m = await store.start();
+            await store.applyServerChanges({ migraines: [server({ uuid: m.uuid, ended_at: '2026-12-03T11:00:00Z' })] });
+            expect(store.find(m.uuid).ended_at).toBeNull();
+        });
+
+        it('removes migraines deleted elsewhere', async () => {
+            await store.applyServerChanges({ migraines: [server()] });
+            expect(await store.applyServerChanges({ deleted: ['pc-1', 'unknown'] })).toBe(1);
+            expect(store.find('pc-1')).toBeNull();
+        });
+    });
 });

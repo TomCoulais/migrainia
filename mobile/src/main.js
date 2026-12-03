@@ -15,7 +15,8 @@ import { csvFile, http, prefs, shareCsv } from './platform.js';
 import { MigraineStore } from './store.js';
 import { SyncClient } from './sync.js';
 
-const SYNC_EVERY_MS = 60_000;
+const SYNC_EVERY_MS = 60_000; // synchro complète de secours (hors de la maison notamment)
+const LIVE_EVERY_MS = 5_000; // « quelque chose a changé ? » quand on est à la maison
 
 const state = {
     screen: 'chrono', // chrono | details | account
@@ -368,6 +369,10 @@ async function saveDetails(event) {
     const form = new FormData(event.target);
     const record = store.find(state.detailsUuid);
     const intensity = form.get('intensity');
+    if (!record) {
+        toast('Cette migraine a été supprimée sur un autre appareil.');
+        return go('chrono');
+    }
 
     if (state.detailsMode === 'edit') {
         const start = new Date(form.get('started_at'));
@@ -548,6 +553,27 @@ async function runSync() {
     return result;
 }
 
+/**
+ * Actualisation automatique : à la maison, toutes les 5 s, on demande au serveur si une
+ * migraine a changé (ajoutée sur le PC…). Si oui, synchro complète et l'écran se met à jour.
+ */
+let liveBusy = false;
+async function liveCheck() {
+    if (liveBusy || document.visibilityState !== 'visible' || state.sync.state !== 'synced') return;
+    liveBusy = true;
+    try {
+        const changed = await client.hasRemoteChanges();
+        if (changed === null) {
+            state.sync.state = 'offline';
+            refreshBadges();
+        } else if (changed || store.pending().length > 0) {
+            await runSync();
+        }
+    } finally {
+        liveBusy = false;
+    }
+}
+
 /** Met à jour statut et navigation sans toucher aux formulaires en cours de saisie. */
 function refreshBadges() {
     if (state.screen === 'chrono') {
@@ -670,6 +696,7 @@ async function boot() {
 
     runSync();
     setInterval(runSync, SYNC_EVERY_MS);
+    setInterval(liveCheck, LIVE_EVERY_MS);
 
     // Bouton retour Android : ferme la pop-up, puis revient au chrono, puis quitte.
     App.addListener('backButton', () => {

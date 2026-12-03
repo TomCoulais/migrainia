@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MigraineRules;
 use App\Models\Migraine;
+use App\Services\MigraineChanges;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,6 +42,21 @@ class SyncController extends Controller
             'results' => $results,
             'server_time' => now()->toIso8601ZuluString(),
         ]);
+    }
+
+    /** GET /api/sync/version : empreinte des migraines (appelée toutes les 5 s par l'app). */
+    public function version(Request $request, MigraineChanges $changes): JsonResponse
+    {
+        return response()->json(['version' => $changes->version($request->user())]);
+    }
+
+    /** GET /api/sync/changes?since= : migraines ajoutées / modifiées / supprimées ailleurs (PC…). */
+    public function changes(Request $request, MigraineChanges $changes): JsonResponse
+    {
+        $request->validate(['since' => ['nullable', 'date']]);
+        $since = $request->filled('since') ? CarbonImmutable::parse($request->input('since')) : null;
+
+        return response()->json($changes->since($request->user(), $since));
     }
 
     /** GET /api/options : symptômes et côtés possibles (mis en cache par l'app). */
@@ -96,6 +112,11 @@ class SyncController extends Controller
         if ($data['deleted'] ?? false) {
             $existing?->delete();
 
+            return ['uuid' => $uuid, 'status' => 'deleted'];
+        }
+
+        // Supprimée sur un autre appareil (PC…) pendant que le téléphone la modifiait : la suppression l'emporte.
+        if (! $existing && DB::table('migraine_tombstones')->where('user_id', $user->id)->where('client_uuid', $uuid)->exists()) {
             return ['uuid' => $uuid, 'status' => 'deleted'];
         }
 

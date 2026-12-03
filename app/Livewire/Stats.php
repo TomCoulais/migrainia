@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Services\MigraineStats;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -27,6 +28,13 @@ class Stats extends Component
         if (array_key_exists($period, self::PERIODS)) {
             $this->period = $period;
         }
+    }
+
+    /** Une migraine a changé sur un autre appareil (téléphone, autre onglet) : on réaffiche. */
+    #[On('migraines-changed')]
+    public function refreshFromOtherDevice(): void
+    {
+        // Rien à faire : les données sont relues au rendu.
     }
 
     public function render(MigraineStats $stats)

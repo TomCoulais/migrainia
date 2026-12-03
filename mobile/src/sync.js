@@ -23,6 +23,7 @@ export class SyncClient {
 
     async setServerUrl(url) {
         await this.prefs.set('server_url', url.trim().replace(/\/+$/, '') || null);
+        await this.resetPull();
     }
 
     async token() {
@@ -58,6 +59,7 @@ export class SyncClient {
             });
             if (res.status === 201 && res.data?.token) {
                 await this.prefs.set('token', res.data.token);
+                await this.resetPull();
                 await this.prefs.set('account_email', email);
                 return { ok: true };
             }
@@ -77,6 +79,13 @@ export class SyncClient {
         }
         await this.prefs.set('token', null);
         await this.prefs.set('account_email', null);
+        await this.resetPull();
+    }
+
+    /** Nouveau compte ou nouveau serveur : tout re-télécharger à la prochaine synchro. */
+    async resetPull() {
+        await this.prefs.set('pull_cursor', null);
+        await this.prefs.set('server_version', null);
     }
 
     /**
@@ -122,13 +131,43 @@ export class SyncClient {
                 await this.store.applySyncResults(sentVersions, res.data.results);
             }
 
+            // Puis on récupère ce qui a changé ailleurs (migraine ajoutée / modifiée / supprimée sur le PC).
+            const received = await this.pull();
+            if (received === null) return { state: 'error' };
+
             await this.refreshOptions();
             await this.prefs.set('last_sync', new Date().toISOString());
 
             const failed = this.store.pending().filter((r) => r.sync_error).length;
-            return { state: 'synced', sent: pending.length, failed };
+            return { state: 'synced', sent: pending.length, failed, received };
         } catch {
             return { state: 'error' };
+        }
+    }
+
+    /** @returns {Promise<number|null>} nombre de migraines mises à jour sur le téléphone, null si échec */
+    async pull() {
+        const since = await this.prefs.get('pull_cursor');
+        const res = await this.request('GET', `/api/sync/changes${since ? `?since=${encodeURIComponent(since)}` : ''}`, { timeout: 15000 });
+        if (res.status !== 200 || !Array.isArray(res.data?.migraines)) return null;
+        const received = await this.store.applyServerChanges(res.data);
+        await this.prefs.set('pull_cursor', res.data.cursor);
+        await this.prefs.set('server_version', res.data.version);
+        return received;
+    }
+
+    /**
+     * Petite question posée toutes les 5 s : quelque chose a-t-il changé sur le serveur ?
+     * @returns {Promise<boolean|null>} null si le serveur ne répond pas (hors de la maison)
+     */
+    async hasRemoteChanges() {
+        try {
+            const res = await this.request('GET', '/api/sync/version', { timeout: 2500 });
+            if (res.status === 401) return true; // la synchro constatera la déconnexion
+            if (res.status !== 200) return null;
+            return res.data?.version !== (await this.prefs.get('server_version'));
+        } catch {
+            return null;
         }
     }
 

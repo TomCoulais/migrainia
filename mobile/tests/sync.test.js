@@ -8,7 +8,7 @@ function memoryPrefs(initial = {}) {
 }
 
 /** Faux serveur : enregistre les requêtes, répond selon la route. */
-function fakeServer({ reachable = true, onSync } = {}) {
+function fakeServer({ reachable = true, onSync, changes = { migraines: [], deleted: [] }, version = 'V1' } = {}) {
     const calls = [];
     const http = async (req) => {
         calls.push(req);
@@ -17,6 +17,8 @@ function fakeServer({ reachable = true, onSync } = {}) {
         if (path === '/up') return { status: 200, data: '' };
         if (path === '/api/tokens') return req.data.password === 'ok' ? { status: 201, data: { token: 'T' } } : { status: 422, data: {} };
         if (path === '/api/options') return { status: 200, data: { symptoms: { aura: 'Aura' }, sides: { left: 'Côté gauche' } } };
+        if (path === '/api/sync/version') return { status: 200, data: { version } };
+        if (path === '/api/sync/changes') return { status: 200, data: { ...changes, cursor: '2026-12-04T10:00:00Z', version } };
         if (path === '/api/sync') return { status: 200, data: { results: onSync ? onSync(req.data.migraines) : req.data.migraines.map((m) => ({ uuid: m.uuid, status: 'created' })) } };
         return { status: 404, data: {} };
     };
@@ -64,7 +66,7 @@ describe('SyncClient', () => {
 
         const result = await client.sync();
 
-        expect(result).toEqual({ state: 'synced', sent: 1, failed: 0 });
+        expect(result).toEqual({ state: 'synced', sent: 1, failed: 0, received: 0 });
         const syncCall = calls.find((c) => c.url.endsWith('/api/sync'));
         expect(syncCall.headers.Authorization).toBe('Bearer T');
         expect(syncCall.url).toBe('http://192.168.1.36:8080/api/sync');
@@ -96,5 +98,31 @@ describe('SyncClient', () => {
         await client.setServerUrl('https://migrainia.exemple.fr/');
         await client.isReachable();
         expect(calls[0].url).toBe('https://migrainia.exemple.fr/up');
+    });
+
+    it('downloads migraines added on the PC and remembers where it stopped', async () => {
+        const changes = { migraines: [{ uuid: 'pc-1', started_at: '2026-12-04T08:00:00Z', ended_at: null, intensity: null, symptoms: [], side: 'left', medication: null, notes: null, updated_at: '2026-12-04T08:00:01Z' }], deleted: [] };
+        const { http, calls } = fakeServer({ changes });
+        const prefs = memoryPrefs({ token: 'T' });
+        const client = new SyncClient({ http, prefs, store });
+
+        expect(await client.sync()).toMatchObject({ state: 'synced', received: 1 });
+        expect(store.active()).toMatchObject({ uuid: 'pc-1', side: 'left' });
+        expect(store.pending()).toHaveLength(0);
+        expect(prefs.data.pull_cursor).toBe('2026-12-04T10:00:00Z');
+
+        await client.sync();
+        expect(calls.filter((c) => c.url.includes('/api/sync/changes')).at(-1).url).toContain('since=2026-12-04T10%3A00%3A00Z');
+    });
+
+    it('asks every few seconds whether something changed on the server', async () => {
+        const prefs = memoryPrefs({ token: 'T' });
+        const client = new SyncClient({ http: fakeServer({ version: 'V2' }).http, prefs, store });
+        expect(await client.hasRemoteChanges()).toBe(true);
+        await client.sync();
+        expect(await client.hasRemoteChanges()).toBe(false);
+
+        const away = new SyncClient({ http: fakeServer({ reachable: false }).http, prefs, store });
+        expect(await away.hasRemoteChanges()).toBeNull();
     });
 });

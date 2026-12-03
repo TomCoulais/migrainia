@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -75,6 +77,22 @@ class Migraine extends Model
             $migraine->duration_seconds = $migraine->ended_at
                 ? (int) max(0, $migraine->started_at->diffInSeconds($migraine->ended_at))
                 : null;
+        });
+
+        // Chaque migraine a un identifiant partagé avec les téléphones, même créée sur le web.
+        static::creating(function (Migraine $migraine) {
+            $migraine->client_uuid ??= (string) Str::uuid();
+        });
+
+        // Trace de la suppression : les autres appareils la retireront aussi.
+        static::deleted(function (Migraine $migraine) {
+            if ($migraine->client_uuid) {
+                DB::table('migraine_tombstones')->insert([
+                    'user_id' => $migraine->user_id,
+                    'client_uuid' => $migraine->client_uuid,
+                    'deleted_at' => now(),
+                ]);
+            }
         });
     }
 

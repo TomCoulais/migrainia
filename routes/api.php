@@ -29,6 +29,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // App mobile hors-ligne
     Route::post('/sync', SyncController::class)->middleware('throttle:30,1');
+    Route::get('/sync/version', [SyncController::class, 'version'])->middleware('throttle:120,1');
+    Route::get('/sync/changes', [SyncController::class, 'changes'])->middleware('throttle:60,1');
     Route::get('/options', [SyncController::class, 'options']);
     Route::post('/app/web-session', [SyncController::class, 'webSession']);
     Route::get('/export/pdf', [ExportController::class, 'pdf']);

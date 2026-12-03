@@ -7,6 +7,8 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
+        {{-- Actualisation automatique entre appareils (resources/js/app.js) --}}
+        <meta name="migraines-version-url" content="{{ route('migraines.version') }}" />
     </head>
     <body class="min-h-dvh bg-bg font-sans text-fg antialiased">
         <x-sidebar-nav class="hidden lg:flex" />

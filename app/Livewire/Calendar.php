@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -195,6 +196,13 @@ class Calendar extends Component
         }
 
         return array_chunk($cells, 7);
+    }
+
+    /** Une migraine a changé sur un autre appareil (téléphone, autre onglet) : on réaffiche. */
+    #[On('migraines-changed')]
+    public function refreshFromOtherDevice(): void
+    {
+        // Rien à faire : les données sont relues au rendu.
     }
 
     public function render()

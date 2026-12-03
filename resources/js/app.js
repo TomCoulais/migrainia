@@ -60,6 +60,53 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 
+/*
+ * Actualisation automatique : toutes les 5 s, la page demande au serveur l'empreinte des
+ * migraines. Si elle a changé (migraine ajoutée / modifiée / supprimée sur le téléphone ou
+ * dans un autre onglet), les écrans Livewire se réaffichent, sans recharger la page.
+ * On attend qu'aucune fenêtre (pop-up, éditeur) ne soit ouverte pour ne pas gêner la saisie.
+ */
+const LIVE_EVERY_MS = 5000;
+
+function startLiveRefresh() {
+    if (window.migrainiaLive) return;
+    window.migrainiaLive = true;
+
+    let known = null;
+    let pending = false;
+    let busy = false;
+
+    const url = () => document.querySelector('meta[name="migraines-version-url"]')?.content;
+    const dialogOpen = () => document.querySelector('[aria-modal="true"], dialog[open]') !== null;
+
+    async function check() {
+        const endpoint = url();
+        if (busy || !endpoint || document.visibilityState !== 'visible') return;
+        busy = true;
+        try {
+            const res = await fetch(endpoint, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+            if (!res.ok) return;
+            const { version } = await res.json();
+            if (known !== null && version !== known) pending = true;
+            known = version;
+            if (pending && !dialogOpen() && window.Livewire) {
+                pending = false;
+                window.Livewire.dispatch('migraines-changed');
+            }
+        } catch {
+            // serveur momentanément injoignable : on réessaiera
+        } finally {
+            busy = false;
+        }
+    }
+
+    setInterval(check, LIVE_EVERY_MS);
+    document.addEventListener('visibilitychange', check);
+    check();
+}
+
+document.addEventListener('livewire:init', startLiveRefresh);
+
 // PWA : rend l'app installable sur l'écran d'accueil du téléphone.
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {

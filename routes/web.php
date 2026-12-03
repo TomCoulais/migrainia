@@ -5,6 +5,7 @@ use App\Http\Controllers\ExportController;
 use App\Livewire\Calendar;
 use App\Livewire\Chrono;
 use App\Livewire\Stats;
+use App\Services\MigraineChanges;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -22,6 +23,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('chrono', Chrono::class)->name('chrono');
     Route::get('calendrier', Calendar::class)->name('calendar');
     Route::get('statistiques', Stats::class)->name('stats');
+
+    // Empreinte des migraines : les pages ouvertes l'interrogent toutes les 5 s
+    // et se mettent à jour seules quand une migraine change sur un autre appareil.
+    Route::get('migraines/version', fn (MigraineChanges $changes) => response()->json([
+        'version' => $changes->version(auth()->user()),
+    ]))->name('migraines.version');
 
     // Exports
     Route::get('export/pdf', [ExportController::class, 'pdf'])->name('export.pdf');
