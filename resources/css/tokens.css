@@ -31,6 +31,7 @@
     --color-bg: var(--bg);
     --color-surface: var(--surface);
     --color-surface-elevated: var(--surface-elevated);
+    --color-dialog: var(--dialog); /* fond des pop-ups */
     --color-border: var(--border);
     --color-border-strong: var(--border-strong);
     --color-fg: var(--text);
@@ -69,6 +70,7 @@
         --bg: var(--color-judge-50);
         --surface: var(--color-judge-100);
         --surface-elevated: var(--color-judge-200);
+        --dialog: var(--color-judge-50);
         --border: var(--color-judge-200);
         --border-strong: var(--color-judge-300);
         --text: var(--color-judge-950);
@@ -102,6 +104,7 @@
         --bg: var(--color-judge-950);
         --surface: var(--color-judge-900);
         --surface-elevated: var(--color-judge-800);
+        --dialog: var(--color-judge-900); /* plus clair que la page : la pop-up se détache */
         --border: var(--color-judge-800);
         --border-strong: var(--color-judge-700);
         --text: var(--color-judge-50);

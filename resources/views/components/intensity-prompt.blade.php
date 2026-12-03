@@ -22,7 +22,7 @@
     x-init="$nextTick(() => $el.querySelector('button')?.focus())"
     x-on:keydown.escape.window="$wire.skipIntensity()"
 >
-    <div class="flex max-h-[92dvh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border-t-2 border-border-strong bg-bg p-6 pb-safe lg:rounded-3xl lg:border-2 lg:pb-6">
+    <div class="flex max-h-[92dvh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border-t-2 border-border-strong bg-dialog p-6 pb-safe lg:rounded-3xl lg:border-2 lg:pb-6">
         <div class="flex flex-col gap-1">
             <h2 id="intensity-title" class="text-2xl font-semibold">Quelle était l’intensité ?</h2>
             <p class="text-sm text-fg-secondary">Migraine de {{ $duration }} enregistrée. 0 = aucune douleur, 10 = la pire.</p>
@@ -32,7 +32,7 @@
             <div class="flex flex-col gap-2">
                 <p class="text-sm font-medium text-fg-secondary">
                     {{ \App\Models\Migraine::LEVEL_LABELS[$level] }}
-                    <span class="text-fg-muted">({{ $values[0] }}-{{ end($values) }})</span>
+                    <span class="text-fg-secondary">({{ $values[0] }}-{{ end($values) }})</span>
                 </p>
                 <div class="grid grid-cols-4 gap-2">
                     @foreach ($values as $value)
@@ -47,7 +47,7 @@
             </div>
         @endforeach
 
-        <button type="button" wire:click="skipIntensity" class="min-h-14 rounded-full bg-surface-elevated text-lg font-semibold text-fg">
+        <button type="button" wire:click="skipIntensity" class="min-h-14 rounded-full border border-border-strong bg-surface-elevated text-lg font-semibold text-fg">
             Plus tard
         </button>
     </div>

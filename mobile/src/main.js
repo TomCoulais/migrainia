@@ -107,16 +107,16 @@ function confirmDialog({ title, body, confirmLabel = 'Confirmer', cancelLabel = 
             'beforeend',
             `<div id="confirm-sheet" class="fixed inset-0 z-50 flex items-end justify-center bg-judge-950/70" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
                 <button type="button" data-confirm="false" class="absolute inset-0 cursor-default" aria-hidden="true" tabindex="-1"></button>
-                <div class="relative flex w-full max-w-md flex-col gap-5 rounded-t-3xl border-t-2 border-border-strong bg-bg p-6 pb-safe">
+                <div class="relative flex w-full max-w-md flex-col gap-5 rounded-t-3xl border-t-2 border-border-strong bg-dialog p-6 pb-safe">
                     <div class="flex items-start gap-4">
-                        <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-danger">${icon(iconName)}</span>
+                        <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-danger">${icon(iconName)}</span>
                         <div class="flex flex-col gap-1">
                             <h2 id="confirm-title" class="text-xl font-semibold">${escape(title)}</h2>
                             <div id="confirm-body" class="text-sm text-fg-secondary">${body}</div>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
-                        <button type="button" data-confirm="false" class="min-h-14 rounded-full bg-surface-elevated text-lg font-semibold text-fg">${escape(cancelLabel)}</button>
+                        <button type="button" data-confirm="false" class="min-h-14 rounded-full border border-border-strong bg-surface-elevated text-lg font-semibold text-fg">${escape(cancelLabel)}</button>
                         <button type="button" data-confirm="true" class="min-h-14 rounded-full bg-danger text-lg font-semibold text-on-danger">${escape(confirmLabel)}</button>
                     </div>
                 </div>
@@ -343,7 +343,7 @@ function renderDetails() {
 function intensityPrompt(r) {
     const groups = LEVELS.map(
         (l) => `<div class="flex flex-col gap-2">
-            <p class="text-sm font-medium text-fg-secondary">${l.label} <span class="text-fg-muted">(${l.values[0]}-${l.values.at(-1)})</span></p>
+            <p class="text-sm font-medium text-fg-secondary">${l.label} <span class="text-fg-secondary">(${l.values[0]}-${l.values.at(-1)})</span></p>
             <div class="grid grid-cols-4 gap-2">${l.values
                 .map(
                     (v) => `<button type="button" data-action="pick-intensity" data-value="${v}" aria-label="${v} sur 10, ${l.label.toLowerCase()}"
@@ -353,13 +353,13 @@ function intensityPrompt(r) {
     ).join('');
 
     return `<div id="intensity-prompt" class="fixed inset-0 z-50 flex items-end justify-center bg-judge-950/70" role="dialog" aria-modal="true" aria-labelledby="intensity-title">
-        <div class="flex max-h-[92dvh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border-t-2 border-border-strong bg-bg p-6 pb-safe">
+        <div class="flex max-h-[92dvh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border-t-2 border-border-strong bg-dialog p-6 pb-safe">
             <div class="flex flex-col gap-1">
                 <h2 id="intensity-title" class="text-2xl font-semibold">Quelle était l’intensité ?</h2>
                 <p class="text-sm text-fg-secondary">Migraine de ${humanDuration(elapsed(r))} enregistrée. 0 = aucune douleur, 10 = la pire.</p>
             </div>
             ${groups}
-            <button type="button" data-action="skip-intensity" class="min-h-14 rounded-full bg-surface-elevated text-lg font-semibold">Plus tard</button>
+            <button type="button" data-action="skip-intensity" class="min-h-14 rounded-full border border-border-strong bg-surface-elevated text-lg font-semibold">Plus tard</button>
         </div>
     </div>`;
 }
