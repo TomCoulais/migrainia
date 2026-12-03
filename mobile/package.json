@@ -1,0 +1,29 @@
+{
+  "name": "migrainia-mobile",
+  "private": true,
+  "description": "Coquille Android (Capacitor) qui affiche l'app Laravel Migrainia hébergée sur le serveur.",
+  "scripts": {
+    "dev": "vite",
+    "build": "./scripts-options.sh && vite build",
+    "test": "vitest run",
+    "sync": "npm run build && cap sync android",
+    "apk": "./build-apk.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/network": "^9.0.2",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}

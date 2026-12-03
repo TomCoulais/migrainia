@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Migrainia</string>
+    <string name="title_activity_main">Migrainia</string>
+    <string name="package_name">com.migrainia.app</string>
+    <string name="custom_url_scheme">com.migrainia.app</string>
+</resources>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Hors connexion · Migrainia</title>
+    <style>
+        /* Page statique (hors Vite) : palette Judge Gray recopiée. */
+        :root { --bg: #F6F4F0; --surface: #E9E4D9; --text: #2A2019; --muted: #7F6748; --accent: #65503B; --on-accent: #F6F4F0; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #2A2019; --surface: #4B3C31; --text: #F6F4F0; --muted: #A99269; --accent: #A99269; --on-accent: #2A2019; }
+        }
+        body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+        main { max-width: 22rem; padding: 2rem; text-align: center; }
+        p { color: var(--muted); }
+        button { min-height: 3.5rem; width: 100%; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 1.1rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Pas de connexion</h1>
+        <p>Reposez-vous. Dès que le réseau revient, vous pourrez démarrer le chrono et retrouver votre calendrier.</p>
+        <button type="button" onclick="location.reload()">Réessayer</button>
+    </main>
+</body>
+</html>

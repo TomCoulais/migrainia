@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+@import './tokens.css';
+
+@source "../views";
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Flux UI s'appuie sur la gamme "zinc" : on la remplace par Judge Gray
+   pour que les composants Flux (champs, modales…) adoptent la palette. */
+@theme {
+    --color-zinc-50: var(--color-judge-50);
+    --color-zinc-100: var(--color-judge-100);
+    --color-zinc-200: var(--color-judge-200);
+    --color-zinc-300: var(--color-judge-300);
+    --color-zinc-400: var(--color-judge-400);
+    --color-zinc-500: var(--color-judge-500);
+    --color-zinc-600: var(--color-judge-600);
+    --color-zinc-700: var(--color-judge-700);
+    --color-zinc-800: var(--color-judge-800);
+    --color-zinc-900: var(--color-judge-900);
+    --color-zinc-950: var(--color-judge-950);
+}
+
+/* Flux force l'accent en blanc en mode sombre (@layer theme .dark) : on rebranche ses
+   variables sur nos tokens, dans le même layer et après lui, pour qu'elles l'emportent. */
+@layer theme {
+    :root,
+    .dark {
+        --color-accent: var(--accent);
+        --color-accent-content: var(--accent);
+        --color-accent-foreground: var(--on-accent);
+    }
+}
+
+/* Ajustements Flux */
+[data-flux-field] {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-bg;
+}
+
+[x-cloak] {
+    display: none !important;
+}

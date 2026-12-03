@@ -1,0 +1,21 @@
+{
+  "name": "Migrainia",
+  "short_name": "Migrainia",
+  "description": "Suivi des migraines : chronomètre, calendrier et statistiques.",
+  "lang": "fr",
+  "start_url": "/chrono",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2A2019",
+  "theme_color": "#2A2019",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Démarrer le chrono", "url": "/chrono", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Calendrier", "url": "/calendrier", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

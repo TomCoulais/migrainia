@@ -1,0 +1,38 @@
+<?php
+
+use App\Http\Controllers\AppSessionController;
+use App\Http\Controllers\ExportController;
+use App\Livewire\Calendar;
+use App\Livewire\Chrono;
+use App\Livewire\Stats;
+use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
+
+Route::get('/', function () {
+    return auth()->check() ? redirect()->route('chrono') : view('welcome');
+})->name('home');
+
+// Lien signé (1 min) : l'app mobile ouvre le calendrier/les stats sans redemander le mot de passe.
+Route::get('app/session/{user}', AppSessionController::class)
+    ->middleware(['signed', 'throttle:10,1'])
+    ->name('app.session');
+
+Route::middleware(['auth'])->group(function () {
+    // Écrans principaux (composants Livewire = contrôleur + vue réactive)
+    Route::get('chrono', Chrono::class)->name('chrono');
+    Route::get('calendrier', Calendar::class)->name('calendar');
+    Route::get('statistiques', Stats::class)->name('stats');
+
+    // Exports
+    Route::get('export/pdf', [ExportController::class, 'pdf'])->name('export.pdf');
+    Route::get('export/donnees', [ExportController::class, 'data'])->name('export.data');
+
+    // Réglages (composants Volt fournis par le starter kit)
+    Route::redirect('settings', 'settings/profile');
+    Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
+    Volt::route('settings/password', 'settings.password')->name('settings.password');
+    Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+    Volt::route('settings/data', 'settings.data')->name('settings.data');
+});
+
+require __DIR__.'/auth.php';
