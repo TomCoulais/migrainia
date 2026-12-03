@@ -2,7 +2,7 @@
  * Lecture / écriture du fichier CSV des migraines enregistrées sur le téléphone.
  *
  * Format : UTF-8 avec BOM (lisible par Excel / LibreOffice), séparateur ",",
- * listes (symptômes, déclencheurs) séparées par "|", dates en ISO 8601 UTC.
+ * liste des symptômes séparée par "|", dates en ISO 8601 UTC.
  */
 
 export const COLUMNS = [
@@ -11,7 +11,7 @@ export const COLUMNS = [
     'ended_at',
     'intensity',
     'symptoms',
-    'triggers',
+    'side',
     'medication',
     'notes',
     'updated_at',
@@ -46,7 +46,6 @@ function decodeField(name, raw) {
 
     switch (name) {
         case 'symptoms':
-        case 'triggers':
             return text === '' ? [] : text.split(LIST_SEPARATOR).filter(Boolean);
         case 'intensity':
             return text === '' ? null : Number.parseInt(text, 10);

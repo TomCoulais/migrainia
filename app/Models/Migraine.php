@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $duration_seconds
  * @property int|null $intensity
  * @property list<string>|null $symptoms
- * @property list<string>|null $triggers
+ * @property string|null $side left / right / both
  * @property string|null $medication
  * @property string|null $notes
  */
@@ -52,7 +52,7 @@ class Migraine extends Model
         'duration_seconds',
         'intensity',
         'symptoms',
-        'triggers',
+        'side',
         'medication',
         'notes',
     ];
@@ -65,7 +65,6 @@ class Migraine extends Model
             'duration_seconds' => 'integer',
             'intensity' => 'integer',
             'symptoms' => 'array',
-            'triggers' => 'array',
         ];
     }
 
@@ -137,10 +136,9 @@ class Migraine extends Model
         return self::labels($this->symptoms, config('migrainia.symptoms'));
     }
 
-    /** @return list<string> */
-    public function triggerLabels(): array
+    public function sideLabel(): ?string
     {
-        return self::labels($this->triggers, config('migrainia.triggers'));
+        return $this->side ? (config('migrainia.sides')[$this->side] ?? $this->side) : null;
     }
 
     /**

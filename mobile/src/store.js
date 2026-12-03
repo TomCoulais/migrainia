@@ -71,7 +71,7 @@ export class MigraineStore {
             ended_at: null,
             intensity: null,
             symptoms: [],
-            triggers: [],
+            side: null,
             medication: null,
             notes: null,
             updated_at: now,
@@ -120,7 +120,7 @@ export class MigraineStore {
         Object.assign(record, {
             intensity: details.intensity ?? null,
             symptoms: details.symptoms ?? [],
-            triggers: details.triggers ?? [],
+            side: details.side || null,
             medication: details.medication?.trim() || null,
             notes: details.notes?.trim() || null,
             updated_at: this.now(),

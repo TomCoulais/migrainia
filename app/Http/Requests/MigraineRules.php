@@ -17,8 +17,7 @@ final class MigraineRules
             'intensity' => ['nullable', 'integer', 'between:0,10'],
             'symptoms' => ['nullable', 'array'],
             'symptoms.*' => ['string', Rule::in(array_keys(config('migrainia.symptoms')))],
-            'triggers' => ['nullable', 'array'],
-            'triggers.*' => ['string', Rule::in(array_keys(config('migrainia.triggers')))],
+            'side' => ['nullable', 'string', Rule::in(array_keys(config('migrainia.sides')))],
             'medication' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
@@ -32,7 +31,7 @@ final class MigraineRules
             'ended_at' => 'fin',
             'intensity' => 'intensité',
             'symptoms' => 'symptômes',
-            'triggers' => 'déclencheurs',
+            'side' => 'côté',
             'medication' => 'traitement',
             'notes' => 'note',
         ];

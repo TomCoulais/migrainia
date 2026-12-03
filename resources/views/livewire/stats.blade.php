@@ -62,7 +62,7 @@
             </ul>
         </section>
 
-        @foreach (['top_triggers' => 'Déclencheurs fréquents', 'top_symptoms' => 'Symptômes fréquents', 'top_medications' => 'Traitements les plus pris'] as $key => $title)
+        @foreach (['sides' => 'Côté touché', 'top_symptoms' => 'Symptômes fréquents', 'top_medications' => 'Traitements les plus pris'] as $key => $title)
             @if ($summary[$key])
                 @php $max = max(1, collect($summary[$key])->max('count')); @endphp
                 <section class="rounded-2xl bg-surface p-4">

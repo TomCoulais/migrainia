@@ -39,7 +39,7 @@
 
     <table style="margin-top: 8px">
         <tr>
-            @foreach (['top_triggers' => 'Déclencheurs fréquents', 'top_symptoms' => 'Symptômes fréquents', 'top_medications' => 'Traitements'] as $key => $title)
+            @foreach (['sides' => 'Côté touché', 'top_symptoms' => 'Symptômes fréquents', 'top_medications' => 'Traitements'] as $key => $title)
                 <td style="vertical-align: top; width: 33%">
                     <strong>{{ $title }}</strong><br>
                     @forelse ($summary[$key] as $item)
@@ -78,7 +78,7 @@
                     <th class="num">Durée</th>
                     <th class="num">Intensité</th>
                     <th>Symptômes</th>
-                    <th>Déclencheurs</th>
+                    <th>Côté</th>
                     <th>Traitement</th>
                     <th>Note</th>
                 </tr>
@@ -91,7 +91,7 @@
                         <td class="num">{{ Duration::human($m->duration_seconds) }}</td>
                         <td class="num">{{ $m->intensity !== null ? $m->intensity.'/10' : '—' }}</td>
                         <td>{{ implode(', ', $m->symptomLabels()) }}</td>
-                        <td>{{ implode(', ', $m->triggerLabels()) }}</td>
+                        <td>{{ $m->sideLabel() }}</td>
                         <td>{{ $m->medication }}</td>
                         <td>{{ $m->notes }}</td>
                     </tr>

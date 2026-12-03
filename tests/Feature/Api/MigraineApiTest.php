@@ -60,8 +60,9 @@ it('adds a forgotten migraine manually and validates it', function () {
         'started_at' => '2026-11-02T09:00:00+01:00',
         'ended_at' => '2026-11-02T13:30:00+01:00',
         'intensity' => 5,
-        'triggers' => ['stress', 'sleep'],
+        'side' => 'left',
     ])->assertCreated()
+        ->assertJsonPath('data.side', 'left')
         ->assertJsonPath('data.started_at', '2026-11-02T08:00:00Z')
         ->assertJsonPath('data.duration_seconds', 16200);
 
@@ -69,9 +70,9 @@ it('adds a forgotten migraine manually and validates it', function () {
         'started_at' => '2026-11-02T09:00:00+01:00',
         'ended_at' => '2026-11-02T08:00:00+01:00',
         'intensity' => 12,
-        'triggers' => ['unknown'],
+        'side' => 'top',
     ])->assertUnprocessable()
-        ->assertJsonValidationErrors(['ended_at', 'intensity', 'triggers.0']);
+        ->assertJsonValidationErrors(['ended_at', 'intensity', 'side']);
 });
 
 it('lists migraines of a period, including those spanning midnight', function () {
@@ -112,11 +113,11 @@ it('forbids access to another user\'s migraines', function () {
 it('returns statistics', function () {
     Migraine::factory()->for($this->user)->create([
         'started_at' => now()->subDays(3), 'ended_at' => now()->subDays(3)->addHours(2),
-        'intensity' => 6, 'triggers' => ['stress'],
+        'intensity' => 6, 'side' => 'right',
     ]);
     Migraine::factory()->for($this->user)->create([
         'started_at' => now()->subDays(10), 'ended_at' => now()->subDays(10)->addHours(4),
-        'intensity' => 8, 'triggers' => ['stress', 'alcohol'],
+        'intensity' => 8, 'side' => 'right',
     ]);
 
     $this->getJson('/api/stats')
@@ -124,8 +125,8 @@ it('returns statistics', function () {
         ->assertJsonPath('data.count', 2)
         ->assertJsonPath('data.average_duration_seconds', 3 * 3600)
         ->assertJsonPath('data.average_intensity', 7)
-        ->assertJsonPath('data.top_triggers.0.key', 'stress')
-        ->assertJsonPath('data.top_triggers.0.count', 2);
+        ->assertJsonPath('data.sides.0.key', 'right')
+        ->assertJsonPath('data.sides.0.count', 2);
 });
 
 it('requires a token', function () {

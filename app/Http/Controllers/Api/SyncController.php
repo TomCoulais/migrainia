@@ -43,12 +43,12 @@ class SyncController extends Controller
         ]);
     }
 
-    /** GET /api/options : listes de symptômes et déclencheurs (mises en cache par l'app). */
+    /** GET /api/options : symptômes et côtés possibles (mis en cache par l'app). */
     public function options(): JsonResponse
     {
         return response()->json([
             'symptoms' => config('migrainia.symptoms'),
-            'triggers' => config('migrainia.triggers'),
+            'sides' => config('migrainia.sides'),
         ]);
     }
 
@@ -122,10 +122,13 @@ class SyncController extends Controller
             'ended_at' => $end,
             'intensity' => $data['intensity'] ?? null,
             'symptoms' => array_values($data['symptoms'] ?? []) ?: null,
-            'triggers' => array_values($data['triggers'] ?? []) ?: null,
             'medication' => ($data['medication'] ?? null) ?: null,
             'notes' => ($data['notes'] ?? null) ?: null,
         ];
+        // Une ancienne version de l'app n'envoie pas le côté : on ne l'efface pas.
+        if (array_key_exists('side', $data)) {
+            $attributes['side'] = $data['side'] ?: null;
+        }
 
         if ($existing) {
             $existing->update($attributes);

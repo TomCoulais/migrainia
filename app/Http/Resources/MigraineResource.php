@@ -22,7 +22,7 @@ class MigraineResource extends JsonResource
             'intensity' => $this->intensity,
             'intensity_level' => $this->intensityLevel(),
             'symptoms' => $this->symptoms ?? [],
-            'triggers' => $this->triggers ?? [],
+            'side' => $this->side,
             'medication' => $this->medication,
             'notes' => $this->notes,
             'created_at' => $this->created_at?->toIso8601ZuluString(),

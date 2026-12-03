@@ -25,8 +25,8 @@ class MigraineForm extends Form
     /** @var list<string> */
     public array $symptoms = [];
 
-    /** @var list<string> */
-    public array $triggers = [];
+    /** Côté touché : left / right / both (null = non renseigné). */
+    public ?string $side = null;
 
     public string $medication = '';
 
@@ -38,7 +38,7 @@ class MigraineForm extends Form
         $this->ended_at = $migraine->ended_at?->setTimezone($tz)->format(self::INPUT_FORMAT) ?? '';
         $this->intensity = $migraine->intensity;
         $this->symptoms = $migraine->symptoms ?? [];
-        $this->triggers = $migraine->triggers ?? [];
+        $this->side = $migraine->side;
         $this->medication = $migraine->medication ?? '';
         $this->notes = $migraine->notes ?? '';
         $this->resetValidation();
@@ -125,7 +125,7 @@ class MigraineForm extends Form
         return [
             'intensity' => $data['intensity'] ?? null,
             'symptoms' => array_values($data['symptoms'] ?? []) ?: null,
-            'triggers' => array_values($data['triggers'] ?? []) ?: null,
+            'side' => ($data['side'] ?? null) ?: null,
             'medication' => ($data['medication'] ?? '') ?: null,
             'notes' => ($data['notes'] ?? '') ?: null,
         ];

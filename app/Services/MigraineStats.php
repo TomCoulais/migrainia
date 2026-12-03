@@ -19,7 +19,7 @@ class MigraineStats
      *     from: string, to: string, count: int, migraine_days: int,
      *     average_duration_seconds: int|null, total_duration_seconds: int,
      *     average_intensity: float|null,
-     *     top_triggers: list<array{key: string, label: string, count: int}>,
+     *     sides: list<array{key: string, label: string, count: int}>,
      *     top_symptoms: list<array{key: string, label: string, count: int}>,
      *     top_medications: list<array{label: string, count: int}>,
      *     monthly: list<array{month: string, label: string, days: int}>
@@ -57,7 +57,10 @@ class MigraineStats
             'average_duration_seconds' => $finished->isEmpty() ? null : (int) round($finished->avg('duration_seconds')),
             'total_duration_seconds' => (int) $finished->sum('duration_seconds'),
             'average_intensity' => $withIntensity->isEmpty() ? null : round($withIntensity->avg('intensity'), 1),
-            'top_triggers' => $this->top($migraines, 'triggers', config('migrainia.triggers')),
+            'sides' => collect(config('migrainia.sides'))
+                ->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'count' => $migraines->where('side', $key)->count()])
+                ->filter(fn (array $row) => $row['count'] > 0)
+                ->values()->all(),
             'top_symptoms' => $this->top($migraines, 'symptoms', config('migrainia.symptoms')),
             'top_medications' => $migraines->pluck('medication')->filter()
                 ->map(fn (string $m) => trim($m))

@@ -69,9 +69,9 @@ it('lets the details be skipped', function () {
 it('rejects invalid details', function () {
     Livewire::test(Chrono::class)->call('start')->call('stop')
         ->set('form.intensity', 11)
-        ->set('form.triggers', ['nope'])
+        ->set('form.side', 'top')
         ->call('saveDetails')
-        ->assertHasErrors(['form.intensity', 'form.triggers.0']);
+        ->assertHasErrors(['form.intensity', 'form.side']);
 });
 
 it('cancels a start made by mistake, after a confirmation pop-up', function () {
@@ -123,4 +123,15 @@ it('cannot touch another user\'s migraine from the calendar', function () {
     Livewire::test(Calendar::class)->call('confirmDelete', $other->id)->assertForbidden();
     Livewire::test(Calendar::class)->set('deletingId', $other->id)->call('delete')->assertForbidden();
     expect(Migraine::find($other->id))->not->toBeNull();
+});
+
+it('records which side of the head was affected', function () {
+    Livewire::test(Chrono::class)->call('start')->call('stop')
+        ->assertSee('Côté touché')
+        ->assertDontSee('Déclencheurs')
+        ->set('form.side', 'right')
+        ->call('saveDetails')
+        ->assertHasNoErrors();
+
+    expect($this->user->migraines()->sole()->side)->toBe('right');
 });

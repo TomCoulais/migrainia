@@ -1,5 +1,5 @@
 {{--
-    Champs de détails d'une migraine (intensité, symptômes, déclencheurs, traitement, note).
+    Champs de détails d'une migraine (intensité, côté touché, symptômes, traitement, note).
     Liés à la propriété Livewire "form" (App\Livewire\Forms\MigraineForm).
     Les puces cochées affichent une coche : l'état ne passe jamais par la couleur seule.
 --}}
@@ -36,21 +36,36 @@
     <flux:error name="{{ $prefix }}.intensity" />
 </fieldset>
 
-@foreach (['symptoms' => 'Symptômes', 'triggers' => 'Déclencheurs possibles'] as $field => $legend)
-    <fieldset class="flex flex-col gap-3">
-        <legend class="mb-3 font-semibold">{{ $legend }}</legend>
-        <div class="flex flex-wrap gap-2">
-            @foreach (config("migrainia.$field") as $key => $label)
-                <label class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border-strong px-4 text-sm text-fg has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:ring-2 has-focus-visible:ring-fg">
-                    <input type="checkbox" wire:model="{{ $prefix }}.{{ $field }}" value="{{ $key }}" class="peer sr-only" />
-                    <flux:icon.check class="hidden size-4 peer-checked:block" />
-                    {{ $label }}
-                </label>
-            @endforeach
-        </div>
-        <flux:error name="{{ $prefix }}.{{ $field }}" />
-    </fieldset>
-@endforeach
+<fieldset class="flex flex-col gap-3">
+    <legend class="mb-3 font-semibold">Côté touché</legend>
+    <div class="grid grid-cols-3 gap-2">
+        @foreach (config('migrainia.sides') as $key => $label)
+            <label class="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border-strong px-2 text-center text-sm font-medium text-fg has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:ring-2 has-focus-visible:ring-fg">
+                <input type="radio" wire:model="{{ $prefix }}.side" value="{{ $key }}" class="peer sr-only" />
+                <flux:icon.check class="hidden size-4 shrink-0 peer-checked:block" />
+                {{ $label }}
+            </label>
+        @endforeach
+    </div>
+    <button type="button" wire:click="$set('{{ $prefix }}.side', null)" class="min-h-11 self-start text-sm text-fg-secondary underline underline-offset-4">
+        Effacer
+    </button>
+    <flux:error name="{{ $prefix }}.side" />
+</fieldset>
+
+<fieldset class="flex flex-col gap-3">
+    <legend class="mb-3 font-semibold">Symptômes</legend>
+    <div class="flex flex-wrap gap-2">
+        @foreach (config('migrainia.symptoms') as $key => $label)
+            <label class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border-strong px-4 text-sm text-fg has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:ring-2 has-focus-visible:ring-fg">
+                <input type="checkbox" wire:model="{{ $prefix }}.symptoms" value="{{ $key }}" class="peer sr-only" />
+                <flux:icon.check class="hidden size-4 peer-checked:block" />
+                {{ $label }}
+            </label>
+        @endforeach
+    </div>
+    <flux:error name="{{ $prefix }}.symptoms" />
+</fieldset>
 
 <flux:input wire:model="{{ $prefix }}.medication" label="Traitement pris" placeholder="Ex. : paracétamol 1 g à 14 h" />
 

@@ -18,7 +18,7 @@ function offlineMigraine(array $overrides = []): array
         'ended_at' => now()->subHours(2)->toIso8601ZuluString(),
         'intensity' => 6,
         'symptoms' => ['nausea'],
-        'triggers' => ['stress'],
+        'side' => 'left',
         'medication' => 'Ibuprofène',
         'notes' => 'Au bureau',
         ...$overrides,
@@ -37,6 +37,7 @@ it('creates migraines recorded offline', function () {
     $saved = $this->user->migraines()->where('client_uuid', $a['uuid'])->sole();
     expect($saved->duration_seconds)->toBe(3 * 3600)
         ->and($saved->symptoms)->toBe(['nausea'])
+        ->and($saved->side)->toBe('left')
         ->and($this->user->migraines()->where('client_uuid', $b['uuid'])->sole()->notes)->toBeNull();
 });
 
@@ -110,7 +111,7 @@ it('exposes the option lists', function () {
     $this->getJson('/api/options')
         ->assertOk()
         ->assertJsonPath('symptoms.nausea', 'Nausée')
-        ->assertJsonPath('triggers.stress', 'Stress');
+        ->assertJsonPath('sides.right', 'Côté droit');
 });
 
 it('opens a web session from the app with a one-minute signed link', function () {
@@ -137,4 +138,21 @@ it('sends the app chrono tab to the offline chrono', function () {
         ->withHeaders(['User-Agent' => 'Mozilla/5.0 Android MigrainiaApp/1'])
         ->get('/calendrier')
         ->assertSee('href="https://localhost/"', false);
+});
+
+it('keeps the side when an older app version does not send it', function () {
+    $m = offlineMigraine();
+    $this->postJson('/api/sync', ['migraines' => [$m]])->assertOk();
+
+    $old = $m;
+    unset($old['side']);
+    $this->postJson('/api/sync', ['migraines' => [[...$old, 'intensity' => 8]]])
+        ->assertJsonPath('results.0.status', 'updated');
+
+    expect($this->user->migraines()->sole())->side->toBe('left')->intensity->toBe(8);
+});
+
+it('rejects an unknown side', function () {
+    $this->postJson('/api/sync', ['migraines' => [offlineMigraine(['side' => 'top'])]])
+        ->assertJsonPath('results.0.status', 'invalid');
 });

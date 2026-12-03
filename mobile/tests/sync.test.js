@@ -16,7 +16,7 @@ function fakeServer({ reachable = true, onSync } = {}) {
         const path = new URL(req.url).pathname;
         if (path === '/up') return { status: 200, data: '' };
         if (path === '/api/tokens') return req.data.password === 'ok' ? { status: 201, data: { token: 'T' } } : { status: 422, data: {} };
-        if (path === '/api/options') return { status: 200, data: { symptoms: { aura: 'Aura' }, triggers: {} } };
+        if (path === '/api/options') return { status: 200, data: { symptoms: { aura: 'Aura' }, sides: { left: 'Côté gauche' } } };
         if (path === '/api/sync') return { status: 200, data: { results: onSync ? onSync(req.data.migraines) : req.data.migraines.map((m) => ({ uuid: m.uuid, status: 'created' })) } };
         return { status: 404, data: {} };
     };

@@ -174,18 +174,18 @@
                     </span>
                 </div>
 
-                @if ($migraine->symptoms || $migraine->triggers)
+                @if ($migraine->side || $migraine->symptoms)
                     <dl class="flex flex-col gap-2 text-sm">
+                        @if ($migraine->side)
+                            <div>
+                                <dt class="text-fg-muted">Côté</dt>
+                                <dd class="text-fg">{{ $migraine->sideLabel() }}</dd>
+                            </div>
+                        @endif
                         @if ($migraine->symptoms)
                             <div>
                                 <dt class="text-fg-muted">Symptômes</dt>
                                 <dd class="text-fg">{{ implode(' · ', $migraine->symptomLabels()) }}</dd>
-                            </div>
-                        @endif
-                        @if ($migraine->triggers)
-                            <div>
-                                <dt class="text-fg-muted">Déclencheurs</dt>
-                                <dd class="text-fg">{{ implode(' · ', $migraine->triggerLabels()) }}</dd>
                             </div>
                         @endif
                     </dl>

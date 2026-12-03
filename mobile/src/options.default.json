@@ -10,18 +10,9 @@
         "neck_pain": "Douleur à la nuque",
         "fatigue": "Fatigue"
     },
-    "triggers": {
-        "stress": "Stress",
-        "sleep": "Manque de sommeil",
-        "screens": "Écrans",
-        "skipped_meal": "Repas sauté",
-        "dehydration": "Déshydratation",
-        "alcohol": "Alcool",
-        "caffeine": "Caféine",
-        "weather": "Météo",
-        "menstruation": "Règles",
-        "noise": "Bruit",
-        "bright_light": "Lumière forte",
-        "smell": "Odeur forte"
+    "sides": {
+        "left": "Côté gauche",
+        "right": "Côté droit",
+        "both": "Les deux côtés"
     }
 }

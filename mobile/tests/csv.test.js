@@ -7,7 +7,7 @@ const record = (overrides = {}) => ({
     ended_at: '2026-12-03T11:40:00.000Z',
     intensity: 7,
     symptoms: ['nausea', 'aura'],
-    triggers: ['stress'],
+    side: 'left',
     medication: 'Ibuprofène 400 mg',
     notes: null,
     updated_at: '2026-12-03T11:41:00.000Z',
@@ -19,7 +19,7 @@ const record = (overrides = {}) => ({
 
 describe('csv', () => {
     it('round-trips records', () => {
-        const records = [record(), record({ uuid: 'b', ended_at: null, intensity: null, symptoms: [], triggers: [], medication: null })];
+        const records = [record(), record({ uuid: 'b', ended_at: null, intensity: null, symptoms: [], side: null, medication: null })];
         expect(parseCsv(toCsv(records))).toEqual(records);
     });
 
@@ -44,5 +44,13 @@ describe('csv', () => {
         expect(parseCsv(null)).toEqual([]);
         const reordered = 'started_at,uuid\r\n2026-12-01T10:00:00.000Z,abc\r\n';
         expect(parseCsv(reordered)[0]).toMatchObject({ uuid: 'abc', started_at: '2026-12-01T10:00:00.000Z', symptoms: [] });
+    });
+
+    it('reads a file written by the previous version (triggers column, no side)', () => {
+        const old = '\uFEFFuuid,started_at,ended_at,intensity,symptoms,triggers,medication,notes,updated_at,synced_at,deleted,sync_error\r\n'
+            + 'a,2026-12-03T08:15:00.000Z,,5,aura,stress,,,2026-12-03T08:15:00.000Z,,,\r\n';
+        const [r] = parseCsv(old);
+        expect(r).toMatchObject({ uuid: 'a', intensity: 5, symptoms: ['aura'], side: null });
+        expect(r).not.toHaveProperty('triggers');
     });
 });

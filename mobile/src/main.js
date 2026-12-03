@@ -268,6 +268,15 @@ function renderDetails() {
             )
             .join('');
 
+    // Côté touché : un seul choix (left / right / both).
+    const sides = Object.entries(state.options.sides ?? defaultOptions.sides)
+        .map(
+            ([key, label]) => `<label class="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border-strong px-2 text-center text-sm font-medium has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:ring-2 has-focus-visible:ring-fg">
+                <input type="radio" name="side" value="${escape(key)}" class="peer sr-only" ${r.side === key ? 'checked' : ''} />
+                <span class="hidden shrink-0 peer-checked:block">${icon('check', 'size-4')}</span>${escape(label)}</label>`,
+        )
+        .join('');
+
     const intensity = Array.from({ length: 11 }, (_, v) => `
         <label class="relative flex min-h-12 cursor-pointer items-center justify-center rounded-2xl text-lg font-semibold ${LEVEL_CLASSES[level(v)]} has-checked:ring-4 has-checked:ring-fg has-checked:ring-offset-2 has-checked:ring-offset-bg has-focus-visible:ring-2 has-focus-visible:ring-fg">
             <input type="radio" name="intensity" value="${v}" class="peer sr-only" aria-label="${v} sur 10, ${levelLabel(v).toLowerCase()}" ${r.intensity === v ? 'checked' : ''} />${v}
@@ -302,10 +311,11 @@ function renderDetails() {
                         <button type="button" data-action="clear-intensity" class="min-h-12 rounded-2xl text-sm text-fg-secondary underline underline-offset-4">Effacer</button>
                     </div>
                 </fieldset>
+                <fieldset class="flex flex-col gap-3"><legend class="mb-3 font-semibold">Côté touché</legend>
+                    <div class="grid grid-cols-3 gap-2">${sides}</div>
+                    <button type="button" data-action="clear-side" class="min-h-11 self-start text-sm text-fg-secondary underline underline-offset-4">Effacer</button></fieldset>
                 <fieldset class="flex flex-col gap-3"><legend class="mb-3 font-semibold">Symptômes</legend>
                     <div class="flex flex-wrap gap-2">${chips('symptoms', state.options.symptoms)}</div></fieldset>
-                <fieldset class="flex flex-col gap-3"><legend class="mb-3 font-semibold">Déclencheurs possibles</legend>
-                    <div class="flex flex-wrap gap-2">${chips('triggers', state.options.triggers)}</div></fieldset>
                 <label class="grid gap-2 text-sm font-medium">Traitement pris
                     <input name="medication" maxlength="255" value="${escape(r.medication)}" placeholder="Ex. : paracétamol 1 g à 14 h"
                         class="min-h-12 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg placeholder:text-fg-muted" /></label>
@@ -387,7 +397,7 @@ async function saveDetails(event) {
     await store.updateDetails(state.detailsUuid, {
         intensity: intensity === null ? null : Number(intensity),
         symptoms: form.getAll('symptoms'),
-        triggers: form.getAll('triggers'),
+        side: form.get('side'),
         medication: form.get('medication'),
         notes: form.get('notes'),
     });
@@ -532,7 +542,7 @@ async function runSync() {
     const result = await client.sync();
     state.sync = { state: result.state, lastSync: await prefs.get('last_sync') };
     const cached = await prefs.get('options');
-    if (cached) state.options = JSON.parse(cached);
+    if (cached) state.options = { ...defaultOptions, ...JSON.parse(cached) };
     if (result.state === 'synced' && result.sent > 0) toast(`${result.sent - result.failed} migraine${result.sent - result.failed > 1 ? 's' : ''} envoyée${result.sent - result.failed > 1 ? 's' : ''} au serveur.`);
     refreshBadges();
     return result;
@@ -603,6 +613,7 @@ const actions = {
     },
     go: (el) => go(el.dataset.screen, { loginError: null }),
     'clear-intensity': () => document.querySelectorAll('input[name=intensity]').forEach((i) => (i.checked = false)),
+    'clear-side': () => document.querySelectorAll('input[name=side]').forEach((i) => (i.checked = false)),
     'open-web': (el) => openWeb(el.dataset.to),
     'sync-now': async () => {
         const result = await runSync();
@@ -654,7 +665,7 @@ async function boot() {
     state.serverUrl = await client.serverUrl();
     state.sync.lastSync = await prefs.get('last_sync');
     const cached = await prefs.get('options');
-    if (cached) state.options = JSON.parse(cached);
+    if (cached) state.options = { ...defaultOptions, ...JSON.parse(cached) };
     render();
 
     runSync();

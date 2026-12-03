@@ -21,7 +21,7 @@ class MigraineFactory extends Factory
             'ended_at' => $start->copy()->addMinutes(fake()->numberBetween(30, 60 * 30)),
             'intensity' => fake()->numberBetween(1, 10),
             'symptoms' => fake()->randomElements(array_keys(config('migrainia.symptoms')), fake()->numberBetween(0, 3)),
-            'triggers' => fake()->randomElements(array_keys(config('migrainia.triggers')), fake()->numberBetween(0, 2)),
+            'side' => fake()->optional(0.8)->randomElement(array_keys(config('migrainia.sides'))),
             'medication' => fake()->optional()->randomElement(['Paracétamol 1 g', 'Ibuprofène 400 mg', 'Triptan']),
             'notes' => fake()->optional()->sentence(),
         ];

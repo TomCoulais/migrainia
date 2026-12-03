@@ -24,19 +24,11 @@ return [
         'fatigue' => 'Fatigue',
     ],
 
-    'triggers' => [
-        'stress' => 'Stress',
-        'sleep' => 'Manque de sommeil',
-        'screens' => 'Écrans',
-        'skipped_meal' => 'Repas sauté',
-        'dehydration' => 'Déshydratation',
-        'alcohol' => 'Alcool',
-        'caffeine' => 'Caféine',
-        'weather' => 'Météo',
-        'menstruation' => 'Règles',
-        'noise' => 'Bruit',
-        'bright_light' => 'Lumière forte',
-        'smell' => 'Odeur forte',
+    // Côté de la tête touché par la migraine (un seul choix).
+    'sides' => [
+        'left' => 'Côté gauche',
+        'right' => 'Côté droit',
+        'both' => 'Les deux côtés',
     ],
 
 ];

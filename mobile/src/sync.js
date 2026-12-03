@@ -108,7 +108,7 @@ export class SyncClient {
                               ended_at: r.ended_at,
                               intensity: r.intensity,
                               symptoms: r.symptoms,
-                              triggers: r.triggers,
+                              side: r.side,
                               medication: r.medication,
                               notes: r.notes,
                           },
@@ -132,7 +132,7 @@ export class SyncClient {
         }
     }
 
-    /** Met à jour les listes de symptômes / déclencheurs depuis le serveur. */
+    /** Met à jour les listes de symptômes / côtés depuis le serveur. */
     async refreshOptions() {
         try {
             const res = await this.request('GET', '/api/options', { timeout: 5000 });

@@ -43,10 +43,10 @@ describe('MigraineStore', () => {
         const m = await store.start();
         at('2026-12-03T10:30:00Z');
         await store.stop();
-        await store.updateDetails(m.uuid, { intensity: 6, symptoms: ['aura'], triggers: [], medication: '  ', notes: ' ok ' });
+        await store.updateDetails(m.uuid, { intensity: 6, symptoms: ['aura'], side: 'right', medication: '  ', notes: ' ok ' });
 
         const saved = (await new MigraineStore(file, clock).load()).find(m.uuid);
-        expect(saved).toMatchObject({ ended_at: '2026-12-03T10:30:00.000Z', intensity: 6, symptoms: ['aura'], medication: null, notes: 'ok' });
+        expect(saved).toMatchObject({ ended_at: '2026-12-03T10:30:00.000Z', intensity: 6, symptoms: ['aura'], side: 'right', medication: null, notes: 'ok' });
         expect(store.active()).toBeNull();
     });
 
