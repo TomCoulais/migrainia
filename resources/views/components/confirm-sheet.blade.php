@@ -15,7 +15,7 @@
 ])
 
 <div
-    class="fixed inset-0 z-50 flex items-end justify-center bg-judge-950/70"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-judge-950/70 lg:items-center lg:p-6"
     role="alertdialog"
     aria-modal="true"
     aria-labelledby="confirm-title"
@@ -28,7 +28,7 @@
     {{-- Toucher le fond = annuler --}}
     <button type="button" class="absolute inset-0 cursor-default" wire:click="{{ $cancelAction }}" aria-hidden="true" tabindex="-1"></button>
 
-    <div class="relative flex w-full max-w-md flex-col gap-5 rounded-t-3xl border-t-2 border-border-strong bg-bg p-6 pb-safe">
+    <div class="relative flex w-full max-w-md flex-col gap-5 rounded-t-3xl border-t-2 border-border-strong bg-bg p-6 pb-safe lg:rounded-3xl lg:border-2 lg:pb-6">
         <div class="flex items-start gap-4">
             <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-danger">
                 <flux:icon :name="$icon" class="size-6" />

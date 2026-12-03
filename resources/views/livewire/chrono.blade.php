@@ -1,11 +1,11 @@
 <div class="flex flex-1 flex-col">
-    <div class="flex justify-end pt-4">
+    <div class="flex justify-end pt-4 lg:hidden">
         <x-theme-toggle />
     </div>
 
     @if ($finished)
         {{-- ── Après l'arrêt : détails facultatifs ─────────────────────────── --}}
-        <section class="flex flex-col gap-6 pt-6" aria-labelledby="details-title">
+        <section class="flex flex-col gap-6 pt-6 lg:mx-auto lg:w-full lg:max-w-2xl lg:pt-10" aria-labelledby="details-title">
             <div class="rounded-3xl bg-surface p-5">
                 <p class="flex items-center gap-2 font-medium text-success">
                     <flux:icon.check-circle class="size-5" />
@@ -26,7 +26,7 @@
             <form wire:submit="saveDetails" class="flex flex-col gap-6">
                 <x-migraine-details-fields />
 
-                <div class="sticky bottom-24 grid grid-cols-2 gap-3 bg-bg py-2">
+                <div class="sticky bottom-24 lg:bottom-0 lg:pb-6 grid grid-cols-2 gap-3 bg-bg py-2">
                     <button type="button" wire:click="skipDetails" class="min-h-14 rounded-full bg-surface-elevated text-lg font-semibold text-fg hover:bg-surface">
                         Passer
                     </button>
@@ -41,11 +41,12 @@
             @endif
         </section>
     @else
+        <div class="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
         {{-- ── Chronomètre ─────────────────────────────────────────────────── --}}
         <section
             wire:key="timer-{{ $active?->id ?? 'idle' }}"
             x-data="migraineTimer({{ $active ? $active->started_at->getTimestampMs() : 'null' }}, {{ now()->getTimestampMs() }})"
-            class="flex flex-1 flex-col items-center justify-center gap-8 pb-10 text-center"
+            class="flex flex-1 flex-col items-center justify-center gap-8 pb-10 text-center lg:min-h-[70vh] lg:rounded-3xl lg:bg-surface lg:px-12 lg:py-16"
             aria-labelledby="chrono-title"
         >
             @if (session('status'))
@@ -54,7 +55,7 @@
 
             <div class="flex flex-col items-center gap-3">
                 <h1 id="chrono-title" class="text-sm font-semibold tracking-[0.2em] text-fg-secondary uppercase">Chronomètre</h1>
-                <p class="text-6xl font-light tabular-nums tracking-tight sm:text-7xl" aria-hidden="true" x-text="display">00:00:00</p>
+                <p class="text-6xl font-light tabular-nums tracking-tight sm:text-7xl lg:text-8xl" aria-hidden="true" x-text="display">00:00:00</p>
                 <p class="sr-only" aria-live="off" x-text="'Durée de la migraine : ' + spoken"></p>
                 <p class="text-sm text-fg-secondary">Heures · minutes · secondes</p>
             </div>
@@ -72,7 +73,7 @@
                     </div>
                 @endif
 
-                <div class="flex w-full items-center justify-center gap-4">
+                <div class="flex w-full max-w-md items-center justify-center gap-4">
                     <button
                         type="button"
                         wire:click="$set('confirmingCancel', true)"
@@ -104,6 +105,57 @@
                 <p class="max-w-xs text-sm text-fg-muted">Un appui suffit. Le chrono continue même si l'application est fermée.</p>
             @endif
         </section>
+
+        {{-- ── Sur PC : dernières migraines et mois en cours ─────────────────── --}}
+        <aside class="hidden flex-col gap-6 lg:flex" aria-label="Résumé">
+            <section class="rounded-3xl border border-border p-5" aria-labelledby="month-summary">
+                <h2 id="month-summary" class="text-sm font-semibold tracking-[0.15em] text-fg-secondary uppercase">{{ ucfirst(now($tz)->locale('fr')->translatedFormat('F Y')) }}</h2>
+                <dl class="mt-4 grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl bg-surface p-4">
+                        <dt class="text-sm text-fg-secondary">Migraines</dt>
+                        <dd class="text-3xl font-semibold tabular-nums">{{ $monthCount }}</dd>
+                    </div>
+                    <div class="rounded-2xl bg-surface p-4">
+                        <dt class="text-sm text-fg-secondary">Durée moy.</dt>
+                        <dd class="text-2xl font-semibold tabular-nums">{{ $monthAverage }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="flex flex-col gap-3 rounded-3xl border border-border p-5" aria-labelledby="recent-title">
+                <div class="flex items-baseline justify-between">
+                    <h2 id="recent-title" class="text-sm font-semibold tracking-[0.15em] text-fg-secondary uppercase">Dernières migraines</h2>
+                    <a href="{{ route('calendar') }}" wire:navigate class="text-sm text-fg-secondary hover:text-fg">Calendrier →</a>
+                </div>
+                @forelse ($recent as $m)
+                    @php
+                        $mStart = $m->started_at->setTimezone($tz)->locale('fr');
+                        $mLevel = $m->intensityLevel();
+                    @endphp
+                    <a
+                        href="{{ route('calendar', ['year' => $mStart->year, 'month' => $mStart->month, 'jour' => $mStart->toDateString()]) }}"
+                        wire:navigate
+                        class="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-2 hover:bg-surface-elevated"
+                    >
+                        <span>
+                            <span class="block font-medium">{{ ucfirst($mStart->translatedFormat('D j M')) }} · {{ $mStart->format('H:i') }}</span>
+                            <span class="block text-sm text-fg-secondary">{{ \App\Support\Duration::human($m->duration_seconds) }}</span>
+                        </span>
+                        <span @class([
+                            'shrink-0 rounded-full px-3 py-1 text-sm font-semibold',
+                            'bg-intensity-none text-on-intensity-none' => $mLevel === 'none',
+                            'bg-intensity-light text-on-intensity-light' => $mLevel === 'light',
+                            'bg-intensity-moderate text-on-intensity-moderate' => $mLevel === 'moderate',
+                            'bg-intensity-strong text-on-intensity-strong' => $mLevel === 'strong',
+                            'bg-intensity-severe text-on-intensity-severe' => $mLevel === 'severe',
+                        ])>{{ $m->intensity !== null ? $m->intensity.'/10' : '—' }}</span>
+                    </a>
+                @empty
+                    <p class="text-sm text-fg-secondary">Aucune migraine enregistrée pour l’instant.</p>
+                @endforelse
+            </section>
+        </aside>
+        </div>
 
         @if ($active && $confirmingCancel)
             <x-confirm-sheet title="Annuler cette migraine ?" confirm="Oui, annuler" cancel="Non, continuer" confirm-action="cancel" cancel-action="dismissCancel" icon="arrow-uturn-left">

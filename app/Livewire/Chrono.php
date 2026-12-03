@@ -142,12 +142,19 @@ class Chrono extends Component
     public function render()
     {
         $active = $this->active;
+        $tz = Auth::user()->displayTimezone();
+        $monthStart = now($tz)->startOfMonth()->utc();
+        $month = Auth::user()->migraines()->whereNotNull('ended_at')->where('started_at', '>=', $monthStart);
         $forgottenAfter = config('migrainia.forgotten_stop_hours') * 3600;
 
         return view('livewire.chrono', [
             'active' => $active,
             'finished' => $this->finished,
-            'tz' => Auth::user()->displayTimezone(),
+            'tz' => $tz,
+            // Panneau « résumé » affiché à droite sur PC.
+            'recent' => Auth::user()->migraines()->whereNotNull('ended_at')->latest('started_at')->limit(5)->get(),
+            'monthCount' => (clone $month)->count(),
+            'monthAverage' => Duration::human(($avg = (clone $month)->avg('duration_seconds')) !== null ? (int) round($avg) : null),
             'maybeForgotten' => $active && $active->elapsedSeconds() >= $forgottenAfter,
             'finishedDuration' => Duration::human($this->finished?->duration_seconds),
         ]);

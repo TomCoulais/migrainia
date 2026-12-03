@@ -14,7 +14,7 @@
 @endphp
 
 <div
-    class="fixed inset-0 z-50 flex items-end justify-center bg-judge-950/70"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-judge-950/70 lg:items-center lg:p-6"
     role="dialog"
     aria-modal="true"
     aria-labelledby="intensity-title"
@@ -22,7 +22,7 @@
     x-init="$nextTick(() => $el.querySelector('button')?.focus())"
     x-on:keydown.escape.window="$wire.skipIntensity()"
 >
-    <div class="flex max-h-[92dvh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border-t-2 border-border-strong bg-bg p-6 pb-safe">
+    <div class="flex max-h-[92dvh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border-t-2 border-border-strong bg-bg p-6 pb-safe lg:rounded-3xl lg:border-2 lg:pb-6">
         <div class="flex flex-col gap-1">
             <h2 id="intensity-title" class="text-2xl font-semibold">Quelle était l’intensité ?</h2>
             <p class="text-sm text-fg-secondary">Migraine de {{ $duration }} enregistrée. 0 = aucune douleur, 10 = la pire.</p>

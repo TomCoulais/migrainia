@@ -8,7 +8,7 @@
     ];
 @endphp
 
-<nav aria-label="Navigation principale" class="fixed inset-x-0 bottom-0 z-30 border-t border-border-strong bg-surface pb-safe">
+<nav aria-label="Navigation principale" {{ $attributes->merge(['class' => 'fixed inset-x-0 bottom-0 z-30 border-t border-border-strong bg-surface pb-safe']) }}>
     <ul class="mx-auto grid max-w-md grid-cols-4">
         @foreach ($tabs as $tab)
             @php $current = request()->routeIs($tab['match']); @endphp

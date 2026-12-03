@@ -7,8 +7,8 @@
     ];
 @endphp
 
-<div class="flex flex-col gap-6">
-    <nav aria-label="Sections des réglages" class="-mx-6 overflow-x-auto px-6">
+<div class="flex flex-col gap-6 lg:max-w-3xl">
+    <nav aria-label="Sections des réglages" class="-mx-6 overflow-x-auto px-6 lg:mx-0 lg:px-0">
         <ul class="flex gap-2">
             @foreach ($tabs as $route => $label)
                 @php $current = request()->routeIs($route); @endphp

@@ -13,7 +13,7 @@
 <div class="flex flex-col gap-6">
     <x-page-header title="Statistiques" />
 
-    <div class="grid grid-cols-4 gap-2" role="group" aria-label="Période">
+    <div class="grid grid-cols-4 gap-2 lg:max-w-xl" role="group" aria-label="Période">
         @foreach ($periods as $key => $p)
             <button
                 type="button"
@@ -36,7 +36,7 @@
             <p class="text-sm text-fg-secondary">Les statistiques se construiront au fil des migraines enregistrées.</p>
         </div>
     @else
-        <dl class="grid grid-cols-2 gap-3">
+        <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             @foreach ($cards as $card)
                 <div class="flex flex-col gap-1 rounded-2xl bg-surface p-4">
                     <dt class="text-sm text-fg-secondary">{{ $card['label'] }}</dt>
@@ -46,7 +46,8 @@
             @endforeach
         </dl>
 
-        <section class="rounded-2xl bg-surface p-4" aria-labelledby="monthly-title">
+        <div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <section class="rounded-2xl bg-surface p-4 lg:row-span-3" aria-labelledby="monthly-title">
             <h2 id="monthly-title" class="mb-4 font-semibold">Jours avec migraine par mois</h2>
             <ul class="flex flex-col gap-2">
                 @foreach ($summary['monthly'] as $row)
@@ -82,11 +83,12 @@
                 </section>
             @endif
         @endforeach
+        </div>
     @endif
 
     <a
         href="{{ route('export.pdf', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}"
-        class="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent text-lg font-semibold text-on-accent hover:bg-accent-hover"
+        class="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent text-lg lg:self-start lg:px-8 font-semibold text-on-accent hover:bg-accent-hover"
     >
         <flux:icon.document-arrow-down class="size-6" />
         Rapport PDF pour le médecin

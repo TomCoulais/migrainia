@@ -23,6 +23,8 @@
 <div class="flex flex-col">
     <x-page-header title="Calendrier" />
 
+    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-12">
+    <div>
     {{-- ── Année ─────────────────────────────────────────────────────────── --}}
     <div class="flex items-center justify-between">
         <div class="flex items-center gap-1">
@@ -41,7 +43,7 @@
 
     {{-- ── Mois (vue annuelle) ───────────────────────────────────────────── --}}
     @if ($showYear)
-        <div id="year-view" class="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Mois de {{ $year }}">
+        <div id="year-view" class="mt-3 grid grid-cols-4 gap-2 2xl:grid-cols-6" role="group" aria-label="Mois de {{ $year }}">
             @foreach ($months as $m => $name)
                 @php $count = $this->yearCounts[$m]; @endphp
                 <button
@@ -98,7 +100,7 @@
                                     aria-label="{{ $label }}"
                                     aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
                                     @class([
-                                        'relative mx-auto flex h-12 w-full max-w-12 flex-col items-center justify-center rounded-full text-sm tabular-nums',
+                                        'relative mx-auto flex h-12 w-full max-w-12 flex-col items-center justify-center rounded-full text-sm tabular-nums lg:h-16 lg:max-w-16 lg:text-base',
                                         $intensityClass => (bool) $info,
                                         'bg-accent font-bold text-on-accent' => ! $info && $isSelected,
                                         'text-fg hover:bg-surface' => ! $info && ! $isSelected,
@@ -123,7 +125,7 @@
     {{-- Légende --}}
     <details class="mt-2 text-sm text-fg-secondary">
         <summary class="min-h-11 cursor-pointer py-2">Légende des couleurs</summary>
-        <ul class="grid grid-cols-2 gap-2 pb-2">
+        <ul class="grid grid-cols-2 gap-2 pb-2 lg:grid-cols-5">
             @foreach ($levelLabels as $level => $text)
                 <li class="flex items-center gap-2">
                     <span class="flex size-6 items-center justify-center rounded-full text-[0.6rem] font-semibold {{ $levelClasses[$level] }}">{{ $level === 'none' ? '•' : '' }}</span>
@@ -134,8 +136,10 @@
         <p class="pb-2 text-xs text-fg-muted">Le petit chiffre sous la date indique l’intensité la plus forte du jour.</p>
     </details>
 
-    {{-- ── Détail du jour ────────────────────────────────────────────────── --}}
-    <section class="mt-4 flex flex-col gap-3" aria-labelledby="day-title" aria-live="polite">
+    </div>
+
+    {{-- ── Détail du jour (à droite sur PC) ────────────────────────────────────────────────── --}}
+    <section class="mt-4 flex flex-col gap-3 lg:sticky lg:top-6 lg:mt-0 lg:rounded-3xl lg:border lg:border-border lg:p-5" aria-labelledby="day-title" aria-live="polite">
         <div class="flex items-baseline justify-between">
             <h2 id="day-title" class="font-semibold">{{ ucfirst($selectedDay->translatedFormat('l j F')) }}</h2>
             <span class="text-sm text-fg-secondary">{{ $dayCount }} {{ $dayCount > 1 ? 'migraines' : 'migraine' }}</span>
@@ -219,6 +223,7 @@
             Ajouter une migraine oubliée
         </button>
     </section>
+    </div>
 
     {{-- ── Confirmation de suppression ──────────────────────────────────── --}}
     @if ($deleting)
