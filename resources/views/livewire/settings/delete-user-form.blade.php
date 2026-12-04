@@ -29,9 +29,11 @@ new class extends Component {
     </div>
 
     <flux:modal.trigger name="confirm-user-deletion">
-        <flux:button variant="danger" x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')">
+        {{-- Couleurs de la palette (tokens), pas le rouge vif par défaut de Flux. --}}
+        <button type="button" class="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-danger px-4 font-medium text-danger hover:bg-surface">
+            <flux:icon.trash class="size-5 shrink-0" />
             Supprimer mon compte
-        </flux:button>
+        </button>
     </flux:modal.trigger>
 
     <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
@@ -46,12 +48,12 @@ new class extends Component {
 
             <flux:input wire:model="password" id="password" label="{{ __('Password') }}" type="password" name="password" />
 
-            <div class="flex justify-end space-x-2">
+            <div class="flex flex-wrap justify-end gap-2">
                 <flux:modal.close>
-                    <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
+                    <button type="button" class="min-h-12 rounded-full border border-border-strong bg-surface-elevated px-5 font-medium text-fg">{{ __('Cancel') }}</button>
                 </flux:modal.close>
 
-                <flux:button variant="danger" type="submit">Supprimer mon compte</flux:button>
+                <button type="submit" class="min-h-12 rounded-full bg-danger px-5 font-semibold text-on-danger">Supprimer mon compte</button>
             </div>
         </form>
     </flux:modal>

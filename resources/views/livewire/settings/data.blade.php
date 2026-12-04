@@ -16,12 +16,12 @@ new class extends Component {
                 <p>Migrainia ne pose aucun diagnostic. En cas de douleur inhabituelle, très intense ou accompagnée d’autres signes, contactez un médecin ou le 15.</p>
             </div>
 
-            <a href="{{ route('export.data') }}" class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface-elevated font-medium text-fg hover:bg-surface">
-                <flux:icon.arrow-down-tray class="size-5" />
-                Télécharger toutes mes données (JSON)
+            <a href="{{ route('export.data') }}" class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface-elevated px-4 text-center text-sm font-medium text-fg hover:bg-surface">
+                <flux:icon.arrow-down-tray class="size-5 shrink-0" />
+                Télécharger mes données (JSON)
             </a>
-            <a href="{{ route('export.pdf') }}" class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface-elevated font-medium text-fg hover:bg-surface">
-                <flux:icon.document-arrow-down class="size-5" />
+            <a href="{{ route('export.pdf') }}" class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface-elevated px-4 text-center text-sm font-medium text-fg hover:bg-surface">
+                <flux:icon.document-arrow-down class="size-5 shrink-0" />
                 Rapport PDF des 3 derniers mois
             </a>
         </div>
