@@ -75,13 +75,18 @@ class SyncController extends Controller
      */
     public function webSession(Request $request): JsonResponse
     {
-        $request->validate(['to' => ['nullable', 'in:calendar,stats,settings.profile']]);
+        $request->validate([
+            'to' => ['nullable', 'in:calendar,stats,settings.profile'],
+            'theme' => ['nullable', 'in:light,dark,system'],
+        ]);
 
         return response()->json([
-            'url' => URL::temporarySignedRoute('app.session', now()->addMinute(), [
+            'url' => URL::temporarySignedRoute('app.session', now()->addMinute(), array_filter([
                 'user' => $request->user()->id,
                 'to' => $request->input('to', 'calendar'),
-            ]),
+                // Thème choisi dans le chrono de l'app : appliqué aussi aux pages du serveur.
+                'theme' => $request->input('theme'),
+            ])),
         ]);
     }
 

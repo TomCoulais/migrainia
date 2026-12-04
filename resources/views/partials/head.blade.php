@@ -18,4 +18,17 @@
 
 {{-- Pas de polices externes : aucune requête vers un tiers (RGPD). --}}
 @vite(['resources/css/app.css', 'resources/js/app.js'])
+{{-- Thème transmis par le chrono de l'app Android (?theme=light|dark|system) : même réglage partout. --}}
+<script>
+    try {
+        const url = new URL(location.href);
+        const theme = url.searchParams.get('theme');
+        if (['light', 'dark', 'system'].includes(theme)) {
+            if (theme === 'system') localStorage.removeItem('flux.appearance');
+            else localStorage.setItem('flux.appearance', theme);
+            url.searchParams.delete('theme');
+            history.replaceState(history.state, '', url);
+        }
+    } catch {}
+</script>
 @fluxAppearance

@@ -518,7 +518,7 @@ async function openWeb(to) {
     }
     try {
         await runSync(); // le calendrier affichera aussi les dernières migraines
-        window.location.href = await client.webSessionUrl(to);
+        window.location.href = await client.webSessionUrl(to, localStorage.getItem('migrainia.theme') || 'system');
     } catch {
         toast('Serveur injoignable pour le moment.');
     }

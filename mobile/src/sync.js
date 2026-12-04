@@ -182,8 +182,9 @@ export class SyncClient {
     }
 
     /** URL signée (1 min) qui ouvre une page web du serveur déjà connectée. */
-    async webSessionUrl(to) {
-        const res = await this.request('POST', '/api/app/web-session', { data: { to }, timeout: 5000 });
+    /** @param {'light'|'dark'|'system'} [theme] thème du chrono, appliqué aussi aux pages du serveur */
+    async webSessionUrl(to, theme) {
+        const res = await this.request('POST', '/api/app/web-session', { data: { to, theme }, timeout: 5000 });
         if (res.status !== 200 || !res.data?.url) throw new Error(`web-session ${res.status}`);
         return res.data.url;
     }

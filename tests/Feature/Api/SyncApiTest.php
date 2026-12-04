@@ -122,6 +122,18 @@ it('opens a web session from the app with a one-minute signed link', function ()
     $this->assertAuthenticatedAs($this->user, 'web');
 });
 
+it('carries the theme chosen in the app chrono over to the server pages', function () {
+    $url = $this->postJson('/api/app/web-session', ['to' => 'calendar', 'theme' => 'dark'])->assertOk()->json('url');
+    $this->postJson('/api/app/web-session', ['theme' => 'pink'])->assertUnprocessable();
+
+    auth()->forgetGuards();
+    $this->get($url)->assertRedirect(route('calendar', ['theme' => 'dark']));
+
+    // et l'onglet Chrono des pages serveur renvoie le thème au chrono de l'app
+    $this->withHeader('User-Agent', 'Mozilla/5.0 MigrainiaApp/1')->get(route('calendar'))
+        ->assertSee("?theme=' + (\$flux.appearance || 'system')", false);
+});
+
 it('rejects a tampered or expired session link', function () {
     $url = $this->postJson('/api/app/web-session')->json('url');
     auth()->forgetGuards();

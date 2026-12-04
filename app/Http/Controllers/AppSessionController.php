@@ -22,6 +22,8 @@ class AppSessionController extends Controller
             ? $request->query('to')
             : 'calendar';
 
-        return redirect()->route($to);
+        $theme = in_array($request->query('theme'), ['light', 'dark', 'system'], true) ? $request->query('theme') : null;
+
+        return redirect()->route($to, array_filter(['theme' => $theme]));
     }
 }

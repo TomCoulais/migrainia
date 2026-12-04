@@ -19,7 +19,8 @@
                 @endphp
                 <a
                     href="{{ $external ? config('migrainia.app_home_url') : route($tab['route']) }}"
-                    @unless ($external) wire:navigate @endunless
+                    {{-- Vers le chrono de l'app : on lui transmet le thème choisi ici. --}}
+                    @if ($external) x-data x-bind:href="'{{ config('migrainia.app_home_url') }}?theme=' + ($flux.appearance || 'system')" @else wire:navigate @endif
                     @if ($current) aria-current="page" @endif
                     class="flex min-h-16 flex-col items-center justify-center gap-1 pt-2 text-xs font-medium {{ $current ? 'text-fg' : 'text-fg-secondary hover:text-fg' }}"
                 >

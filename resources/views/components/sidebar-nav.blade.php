@@ -24,7 +24,7 @@
                 <li>
                     <a
                         href="{{ $external ? config('migrainia.app_home_url') : route($tab['route']) }}"
-                        @unless ($external) wire:navigate @endunless
+                        @if ($external) x-data x-bind:href="'{{ config('migrainia.app_home_url') }}?theme=' + ($flux.appearance || 'system')" @else wire:navigate @endif
                         @if ($current) aria-current="page" @endif
                         class="flex min-h-12 items-center gap-3 rounded-2xl px-3 font-medium {{ $current ? 'bg-accent text-on-accent' : 'text-fg-secondary hover:bg-surface-elevated hover:text-fg' }}"
                     >

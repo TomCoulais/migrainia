@@ -8,6 +8,15 @@
         <script>
             // Thème appliqué avant le premier affichage (évite un flash clair en pleine crise).
             try {
+                // Thème transmis par une page du serveur (onglet Chrono) : on l'adopte.
+                const url = new URL(location.href);
+                const passed = url.searchParams.get('theme');
+                if (passed === 'light' || passed === 'dark') localStorage.setItem('migrainia.theme', passed);
+                else if (passed === 'system') localStorage.removeItem('migrainia.theme');
+                if (passed) {
+                    url.searchParams.delete('theme');
+                    history.replaceState(null, '', url);
+                }
                 const saved = localStorage.getItem('migrainia.theme');
                 const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
                 document.documentElement.classList.toggle('dark', dark);
