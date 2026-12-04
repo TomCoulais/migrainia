@@ -23,6 +23,7 @@ tar czf - \
     --exclude=./vendor --exclude=./node_modules --exclude=./mobile \
     --exclude=./.env --exclude=./database/database.sqlite --exclude=./public/hot \
     --exclude='./storage/*' --exclude=./Acceuil.png --exclude=./Calendrier.png \
+    --exclude='./bootstrap/cache/*.php' --exclude=./.git --exclude=./CLAUDE.md \
     . | "$SSH" "$HOST" "tar xzf - -C '$APP_DIR'"
 
 echo "==> Mise à jour sur le serveur"
@@ -31,4 +32,9 @@ echo "==> Mise à jour sur le serveur"
     php artisan migrate --force
     php artisan optimize
     systemctl is-active migrainia
-    curl -s -o /dev/null -w 'santé : %{http_code}\n' http://127.0.0.1:8080/up"
+    for i in 1 2 3 4 5; do
+        code=\$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/up)
+        [ \"\$code\" = 200 ] && break
+        sleep 2
+    done
+    echo \"santé : \$code\""
