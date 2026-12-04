@@ -26,7 +26,7 @@ it('renders every screen with data, in French', function (string $uri, string $t
     ['/settings/profile', 'Fuseau horaire'],
     ['/settings/password', 'Mot de passe'],
     ['/settings/appearance', 'Sombre'],
-    ['/settings/data', 'Télécharger toutes mes données'],
+    ['/settings/data', 'Télécharger mes données'],
 ]);
 
 it('downloads the doctor report as a PDF', function () {
