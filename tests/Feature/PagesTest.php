@@ -49,3 +49,19 @@ it('exports all personal data as JSON (GDPR)', function () {
         ->assertJsonPath('account.email', $user->email)
         ->assertJsonCount(2, 'migraines');
 });
+
+it('sends the exports as real downloads the Android app can save', function (string $uri, string $type, string $extension) {
+    $user = User::factory()->create();
+    Migraine::factory()->for($user)->create(['started_at' => now()->subDays(2), 'ended_at' => now()->subDays(2)->addHours(3)]);
+
+    // Requête faite par le gestionnaire de téléchargements du téléphone, avec le cookie de la page.
+    $response = $this->actingAs($user)->withHeader('User-Agent', 'Mozilla/5.0 (Linux; Android 16) MigrainiaApp/1')->get($uri);
+
+    $response->assertOk();
+    expect($response->headers->get('content-type'))->toStartWith($type)
+        // Format lu par URLUtil.guessFileName (nom du fichier enregistré dans Téléchargements).
+        ->and($response->headers->get('content-disposition'))->toMatch('/^attachment;\s*filename="?migrainia-[\w-]+\.'.$extension.'"?$/');
+})->with([
+    ['/export/pdf', 'application/pdf', 'pdf'],
+    ['/export/donnees', 'application/json', 'json'],
+]);
