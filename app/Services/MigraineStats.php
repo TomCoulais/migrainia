@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Migraine;
 use App\Models\User;
+use App\Support\Medications;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -62,14 +63,40 @@ class MigraineStats
                 ->filter(fn (array $row) => $row['count'] > 0)
                 ->values()->all(),
             'top_symptoms' => $this->top($migraines, 'symptoms', config('migrainia.symptoms')),
-            'top_medications' => $migraines->pluck('medication')->filter()
-                ->map(fn (string $m) => trim($m))
-                ->countBy(fn (string $m) => mb_strtolower($m))
-                ->sortDesc()->take(5)
-                ->map(fn (int $count, string $label) => ['label' => Str::ucfirst($label), 'count' => $count])
-                ->values()->all(),
+            'top_medications' => $this->topMedications($migraines),
             'monthly' => $this->monthly($days, $from, $to),
         ];
+    }
+
+    /**
+     * Médicaments les plus pris : « Almotriptan + kétoprofène » compte pour les deux,
+     * une fois par migraine, en ignorant dose, heure, majuscules et accents.
+     *
+     * @param  Collection<int, Migraine>  $migraines
+     * @return list<array{label: string, count: int}>
+     */
+    private function topMedications(Collection $migraines, int $limit = 5): array
+    {
+        $counts = [];
+        $spellings = [];
+        foreach ($migraines as $migraine) {
+            foreach (Medications::names($migraine->medication) as $name) {
+                $key = Medications::key($name);
+                $counts[$key] = ($counts[$key] ?? 0) + 1;
+                $spellings[$key][$name] = ($spellings[$key][$name] ?? 0) + 1;
+            }
+        }
+        arsort($counts);
+
+        return collect($counts)->take($limit)
+            // Libellé : l'écriture la plus utilisée ; à égalité, celle avec accents (« Kétoprofène »).
+            ->map(fn (int $count, string $key) => [
+                'label' => (string) collect($spellings[$key])
+                    ->sortByDesc(fn (int $n, string $label) => $n * 2 + ($label !== Str::ascii($label) ? 1 : 0))
+                    ->keys()->first(),
+                'count' => $count,
+            ])
+            ->values()->all();
     }
 
     /**

@@ -67,6 +67,6 @@
     <flux:error name="{{ $prefix }}.symptoms" />
 </fieldset>
 
-<flux:input wire:model="{{ $prefix }}.medication" label="Traitement pris" placeholder="Ex. : paracétamol 1 g à 14 h" />
+<flux:input wire:model="{{ $prefix }}.medication" label="Traitement pris" placeholder="Ex. : almotriptan + kétoprofène" description="Plusieurs médicaments : séparez-les par « + » ou une virgule." />
 
 <flux:textarea wire:model="{{ $prefix }}.notes" label="Note" rows="3" placeholder="Ce que vous voulez retenir…" />

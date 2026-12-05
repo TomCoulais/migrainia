@@ -89,7 +89,9 @@ it('re-renders the calendar when another device changed a migraine', function ()
     $this->actingAs($this->user);
     $component = Livewire::test(Calendar::class)->assertSee('Aucune migraine enregistrée');
 
-    Migraine::factory()->for($this->user)->create(['started_at' => now()->startOfDay()->addHours(9), 'ended_at' => now()->startOfDay()->addHours(10), 'intensity' => 6]);
+    // « Aujourd'hui » au sens du calendrier : le jour de l'utilisateur (Paris), pas le jour UTC.
+    $today = now($this->user->displayTimezone())->startOfDay();
+    Migraine::factory()->for($this->user)->create(['started_at' => $today->copy()->addHours(9)->utc(), 'ended_at' => $today->copy()->addHours(10)->utc(), 'intensity' => 6]);
 
     $component->dispatch('migraines-changed')->assertDontSee('Aucune migraine enregistrée')->assertSee('6/10');
 });

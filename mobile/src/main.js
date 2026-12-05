@@ -318,7 +318,7 @@ function renderDetails() {
                 <fieldset class="flex flex-col gap-3"><legend class="mb-3 font-semibold">Symptômes</legend>
                     <div class="flex flex-wrap gap-2">${chips('symptoms', state.options.symptoms)}</div></fieldset>
                 <label class="grid gap-2 text-sm font-medium">Traitement pris
-                    <input name="medication" maxlength="255" value="${escape(r.medication)}" placeholder="Ex. : paracétamol 1 g à 14 h"
+                    <input name="medication" maxlength="255" value="${escape(r.medication)}" placeholder="Ex. : almotriptan + kétoprofène"
                         class="min-h-12 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg placeholder:text-fg-muted" /></label>
                 <label class="grid gap-2 text-sm font-medium">Note
                     <textarea name="notes" rows="3" maxlength="2000" placeholder="Ce que vous voulez retenir…"
